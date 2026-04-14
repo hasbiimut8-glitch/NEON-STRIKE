@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON STRIKE</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg-lighter: #111827;
+    --fg: #e8edf5;
+    --muted: #4a5568;
+    --accent: #00ffc8;
+    --accent-dim: rgba(0,255,200,0.15);
+    --danger: #ff3860;
+    --warning: #ffdd57;
+    --card: rgba(17,24,39,0.85);
+    --border: rgba(0,255,200,0.12);
+    --glow: 0 0 20px rgba(0,255,200,0.3), 0 0 60px rgba(0,255,200,0.1);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    cursor: crosshair;
+  }
+
+  /* === BACKGROUND GRID === */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,200,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,200,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 20s linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes gridMove {
+    0% { transform: translate(0,0); }
+    100% { transform: translate(60px,60px); }
+  }
+
+  /* === AMBIENT BLOBS === */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.15;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .blob-1 {
+    width: 500px; height: 500px;
+    background: var(--accent);
+    top: -150px; left: -100px;
+    animation: blobFloat1 12s ease-in-out infinite;
+  }
+  .blob-2 {
+    width: 400px; height: 400px;
+    background: #ff3860;
+    bottom: -100px; right: -80px;
+    animation: blobFloat2 15s ease-in-out infinite;
+  }
+  .blob-3 {
+    width: 300px; height: 300px;
+    background: #ffdd57;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: blobFloat3 10s ease-in-out infinite;
+    opacity: 0.06;
+  }
+
+  @keyframes blobFloat1 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(80px,60px) scale(1.15); }
+  }
+  @keyframes blobFloat2 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(-60px,-80px) scale(1.1); }
+  }
+  @keyframes blobFloat3 {
+    0%,100% { transform: translate(-50%,-50%) scale(1); }
+    50% { transform: translate(-40%,-60%) scale(1.3); }
+  }
+
+  /* === SCANLINE === */
+  .scanline {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,255,200,0.008) 2px,
+      rgba(0,255,200,0.008) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* === CANVAS LAYER === */
+  #particleCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* === GAME AREA === */
+  #gameArea {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    display: none;
+  }
+
+  /* === TARGET === */
+  .target {
+    position: absolute;
+    border-radius: 50%;
+    cursor: crosshair;
+    transform: scale(0);
+    animation: targetSpawn 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    z-index: 5;
+    transition: filter 0.1s;
+  }
+  .target:hover { filter: brightness(1.4); }
+
+  .target-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .target-ring {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    opacity: 0.5;
+    animation: ringPulse 1s ease-in-out infinite;
+  }
+
+  .target-dot {
+    width: 30%;
+    height: 30%;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 10px #fff;
+  }
+
+  .target-shrink {
+    animation: shrinkAway var(--lifetime) linear forwards;
+  }
+
+  @keyframes targetSpawn {
+    0% { transform: scale(0) rotate(-180deg); opacity:0; }
+    100% { transform: scale(1) rotate(0deg); opacity:1; }
+  }
+  @keyframes ringPulse {
+    0%,100% { transform: scale(1); opacity:0.5; }
+    50% { transform: scale(1.3); opacity:0.2; }
+  }
+  @keyframes shrinkAway {
+    0% { transform: scale(1); opacity:1; }
+    80% { transform: scale(0.6); opacity:0.6; }
+    100% { transform: scale(0.1); opacity:0; }
+  }
+
+  /* Target types */
+  .target-normal .target-inner { background: radial-gradient(circle, rgba(0,255,200,0.4), rgba(0,255,200,0.05)); box-shadow: 0 0 25px rgba(0,255,200,0.3), inset 0 0 15px rgba(0,255,200,0.2); border: 2px solid rgba(0,255,200,0.6); }
+  .target-fast .target-inner { background: radial-gradient(circle, rgba(255,61,96,0.4), rgba(255,61,96,0.05)); box-shadow: 0 0 25px rgba(255,61,96,0.3), inset 0 0 15px rgba(255,61,96,0.2); border: 2px solid rgba(255,61,96,0.6); }
+  .target-fast .target-ring { border-color: var(--danger); }
+  .target-bonus .target-inner { background: radial-gradient(circle, rgba(255,221,87,0.4), rgba(255,221,87,0.05)); box-shadow: 0 0 25px rgba(255,221,87,0.3), inset 0 0 15px rgba(255,221,87,0.2); border: 2px solid rgba(255,221,87,0.6); }
+  .target-bonus .target-ring { border-color: var(--warning); }
+  .target-bonus .target-dot { width: 40%; height: 40%; }
+
+  /* === HUD === */
+  .hud {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 10;
+    display: none;
+    padding: 16px 24px;
+    background: linear-gradient(180deg, rgba(10,14,23,0.95) 0%, transparent 100%);
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .hud-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  .hud-label {
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .hud-value {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 22px;
+    min-width: 50px;
+  }
+
+  .hud-value.danger { color: var(--danger); }
+  .hud-value.warning { color: var(--warning); }
+
+  .hud-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  /* Timer bar */
+  .timer-bar-container {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: rgba(255,255,255,0.05);
+    z-index: 10;
+    display: none;
+  }
+  .timer-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #00e6b5);
+    transition: width 0.1s linear;
+    box-shadow: 0 0 15px rgba(0,255,200,0.5);
+  }
+  .timer-bar.low {
+    background: linear-gradient(90deg, var(--danger), #ff6b6b);
+    box-shadow: 0 0 15px rgba(255,56,96,0.5);
+  }
+
+  /* Combo popup */
+  .combo-display {
+    position: fixed;
+    top: 50%;
+    right: 40px;
+    transform: translateY(-50%);
+    z-index: 10;
+    display: none;
+    text-align: right;
+    pointer-events: none;
+  }
+  .combo-count {
+    font-family: 'Orbitron', monospace;
+    font-size: 64px;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(0,255,200,0.5);
+    transition: transform 0.1s;
+  }
+  .combo-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    letter-spacing: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .combo-count.bump {
+    transform: scale(1.3);
+  }
+
+  /* Score popup */
+  .score-popup {
+    position: absolute;
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 20px;
+    pointer-events: none;
+    z-index: 20;
+    animation: scoreFloat 0.8s ease-out forwards;
+  }
+  @keyframes scoreFloat {
+    0% { transform: translateY(0) scale(1); opacity:1; }
+    100% { transform: translateY(-60px) scale(0.6); opacity:0; }
+  }
+
+  /* Miss flash */
+  .miss-flash {
+    position: fixed;
+    inset: 0;
+    background: rgba(255,56,96,0.08);
+    z-index: 8;
+    pointer-events: none;
+    animation: missFlashAnim 0.3s ease-out forwards;
+  }
+  @keyframes missFlashAnim {
+    0% { opacity:1; }
+    100% { opacity:0; }
+  }
+
+  /* === SCREENS === */
+  .screen {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .screen-hidden { display: none !important; }
+
+  /* === START SCREEN === */
+  #startScreen {
+    background: radial-gradient(ellipse at center, rgba(0,255,200,0.04) 0%, transparent 70%);
+  }
+
+  .logo-container {
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .logo-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(48px, 10vw, 96px);
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: var(--fg);
+    line-height: 1.1;
+    position: relative;
+  }
+
+  .logo-title span {
+    color: var(--accent);
+    text-shadow: 0 0 40px rgba(0,255,200,0.4), 0 0 80px rgba(0,255,200,0.15);
+  }
+
+  .logo-sub {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+
+  .logo-line {
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 20px auto 0;
+  }
+
+  /* Floating decorative targets on start screen */
+  .deco-target {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(0,255,200,0.15);
+    animation: decoFloat 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .deco-target::after {
+    content:'';
+    position: absolute;
+    inset: 30%;
+    border-radius: 50%;
+    border: 1px solid rgba(0,255,200,0.1);
+  }
+
+  @keyframes decoFloat {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(180deg); }
+  }
+
+  .instructions {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .instr-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    max-width: 200px;
+    backdrop-filter: blur(10px);
+  }
+
+  .instr-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .instr-icon.green { color: var(--accent); }
+  .instr-icon.red { color: var(--danger); }
+  .instr-icon.yellow { color: var(--warning); }
+
+  .instr-text {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .instr-text strong {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    outline: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    padding: 18px 56px;
+    border-radius: 60px;
+    box-shadow: var(--glow);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(0,255,200,0.5), 0 0 80px rgba(0,255,200,0.2);
+  }
+  .btn-primary:active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    padding: 14px 40px;
+    border-radius: 60px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .btn-secondary:hover {
+    color: var(--fg);
+    border-color: rgba(0,255,200,0.3);
+    background: rgba(0,255,200,0.05);
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* === GAME OVER SCREEN === */
+  #gameOverScreen {
+    background: rgba(10,14,23,0.92);
+    backdrop-filter: blur(20px);
+  }
+
+  .go-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(32px, 7vw, 56px);
+    font-weight: 900;
+    color: var(--danger);
+    text-shadow: 0 0 40px rgba(255,56,96,0.3);
+    margin-bottom: 8px;
+  }
+
+  .go-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+    max-width: 600px;
+    width: 100%;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+  }
+
+  .stat-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+  .stat-value.red { color: var(--danger); }
+  .stat-value.yellow { color: var(--warning); }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .best-score-badge {
+    display: none;
+    background: linear-gradient(135deg, rgba(255,221,87,0.15), rgba(255,221,87,0.05));
+    border: 1px solid rgba(255,221,87,0.3);
+    color: var(--warning);
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    padding: 10px 24px;
+    border-radius: 60px;
+    margin-bottom: 24px;
+    animation: badgePulse 2s ease-in-out infinite;
+  }
+  .best-score-badge.show { display: inline-block; }
+
+  @keyframes badgePulse {
+    0%,100% { box-shadow: 0 0 15px rgba(255,221,87,0.1); }
+    50% { box-shadow: 0 0 30px rgba(255,221,87,0.25); }
+  }
+
+  /* === LEVEL UP === */
+  .level-up-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,255,200,0.03);
+    pointer-events: none;
+  }
+  .level-up-text {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(40px, 8vw, 80px);
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: 0 0 60px rgba(0,255,200,0.6);
+    animation: levelUpAnim 1.2s ease-out forwards;
+  }
+  @keyframes levelUpAnim {
+    0% { transform: scale(0.3) rotate(-10deg); opacity:0; }
+    30% { transform: scale(1.2) rotate(3deg); opacity:1; }
+    60% { transform: scale(1) rotate(0deg); opacity:1; }
+    100% { transform: scale(1.5) rotate(0deg); opacity:0; }
+  }
+
+  /* === CROSSHAIR CUSTOM === */
+  .crosshair-ring {
+    position: fixed;
+    width: 30px; height: 30px;
+    border: 2px solid rgba(0,255,200,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 100;
+    transform: translate(-50%,-50%);
+    transition: width 0.15s, height 0.15s, border-color 0.15s;
+  }
+  .crosshair-ring.click {
+    width: 20px; height: 20px;
+    border-color: rgba(0,255,200,0.9);
+  }
+  .crosshair-dot {
+    position: fixed;
+    width: 4px; height: 4px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 100;
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 6px var(--accent);
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 600px) {
+    .hud { padding: 10px 14px; }
+    .hud-value { font-size: 18px; }
+    .hud-label { font-size: 8px; }
+    .instructions { gap: 16px; }
+    .instr-card { padding: 14px 16px; max-width: 160px; }
+    .combo-display { right: 16px; }
+    .combo-count { font-size: 40px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* === Reduced motion === */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg-grid"></div>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+<div class="scanline"></div>
+
+<!-- Particle canvas -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- Custom crosshair -->
+<div class="crosshair-ring" id="crosshairRing"></div>
+<div class="crosshair-dot" id="crosshairDot"></div>
+
+<!-- Game Area -->
+<div id="gameArea"></div>
+
+<!-- HUD -->
+<div class="hud" id="hud">
+  <div class="hud-row">
+    <div class="hud-item">
+      <div>
+        <div class="hud-label">Skor</div>
+        <div class="hud-value" id="hudScore">0</div>
+      </div>
+    </div>
+    <div class="hud-item hud-center">
+      <div class="hud-label">Level</div>
+      <div class="hud-value warning" id="hudLevel">1</div>
+    </div>
+    <div class="hud-item">
+      <div>
+        <div class="hud-label">Waktu</div>
+        <div class="hud-value" id="hudTime">60</div>
+      </div>
+    </div>
+    <div class="hud-item">
+      <div>
+        <div class="hud-label">Akurasi</div>
+        <div class="hud-value" id="hudAccuracy">100%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Timer bar -->
+<div class="timer-bar-container" id="timerBarContainer">
+  <div class="timer-bar" id="timerBar"></div>
+</div>
+
+<!-- Combo display -->
+<div class="combo-display" id="comboDisplay">
+  <div class="combo-count" id="comboCount">0</div>
+  <div class="combo-label">Combo</div>
+</div>
+
+<!-- Level up overlay -->
+<div class="level-up-overlay" id="levelUpOverlay">
+  <div class="level-up-text" id="levelUpText">LEVEL 2</div>
+</div>
+
+<!-- START SCREEN -->
+<div class="screen" id="startScreen">
+  <!-- Decorative targets -->
+  <div class="deco-target" style="width:80px;height:80px;top:12%;left:8%;animation-delay:0s;"></div>
+  <div class="deco-target" style="width:50px;height:50px;top:20%;right:12%;animation-delay:1.5s;"></div>
+  <div class="deco-target" style="width:100px;height:100px;bottom:15%;left:15%;animation-delay:3s;"></div>
+  <div class="deco-target" style="width:60px;height:60px;bottom:25%;right:10%;animation-delay:0.8s;"></div>
+  <div class="deco-target" style="width:40px;height:40px;top:50%;left:5%;animation-delay:2.2s;"></div>
+
+  <div class="logo-container">
+    <div class="logo-title">NEON <span>STRIKE</span></div>
+    <div class="logo-sub">Reflex Training Game</div>
+    <div class="logo-line"></div>
+  </div>
+
+  <div class="instructions">
+    <div class="instr-card">
+      <i class="fa-solid fa-crosshairs instr-icon green"></i>
+      <div class="instr-text"><strong>Klik target</strong> yang muncul untuk mendapatkan skor</div>
+    </div>
+    <div class="instr-card">
+      <i class="fa-solid fa-bolt instr-icon yellow"></i>
+      <div class="instr-text"><strong>Combo</strong> memberikan multiplier skor yang lebih tinggi</div>
+    </div>
+    <div class="instr-card">
+      <i class="fa-solid fa-skull instr-icon red"></i>
+      <div class="instr-text"><strong>Jangan meleset!</strong> Setiap miss akan mengurangi combo</div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-primary" id="btnStart" aria-label="Mulai permainan">
+      <i class="fa-solid fa-play" style="margin-right:8px;"></i> Mulai
+    </button>
+  </div>
+
+  <div style="margin-top:24px;font-size:12px;color:var(--muted);letter-spacing:1px;">
+    <i class="fa-solid fa-trophy" style="color:var(--warning);margin-right:4px;"></i>
+    Skor terbaik: <span id="bestScoreDisplay" style="color:var(--warning);font-family:'Orbitron',monospace;">0</span>
+  </div>
+</div>
+
+<!-- GAME OVER SCREEN -->
+<div class="screen screen-hidden" id="gameOverScreen">
+  <div class="go-title">WAKTU HABIS</div>
+  <div class="go-subtitle">Misi selesai</div>
+
+  <div class="best-score-badge" id="newBestBadge">
+    <i class="fa-solid fa-crown" style="margin-right:6px;"></i> SKOR TERBAIK BARU
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value" id="finalScore">0</div>
+      <div class="stat-label">Total Skor</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value yellow" id="finalLevel">1</div>
+      <div class="stat-label">Level</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="finalHits">0</div>
+      <div class="stat-label">Hits</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value red" id="finalMisses">0</div>
+      <div class="stat-label">Misses</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="finalAccuracy">0%</div>
+      <div class="stat-label">Akurasi</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value yellow" id="finalMaxCombo">0</div>
+      <div class="stat-label">Max Combo</div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-primary" id="btnRestart" aria-label="Main lagi">
+      <i class="fa-solid fa-rotate-right" style="margin-right:8px;"></i> Main Lagi
+    </button>
+    <button class="btn btn-secondary" id="btnMenu" aria-label="Kembali ke menu">
+      <i class="fa-solid fa-house" style="margin-right:6px;"></i> Menu
+    </button>
+  </div>
+</div>
+
+<script>
+  // =============================================
+  // AUDIO ENGINE (Web Audio API - tanpa file eksternal)
+  // =============================================
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playHitSound(type) {
+    ensureAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+    if (type === 'normal') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.exponentialRampToValueAtTime(1320, now + 0.05);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } else if (type === 'fast') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1200, now);
+      osc.frequency.exponentialRampToValueAtTime(1800, now + 0.04);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } else if (type === 'bonus') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.setValueAtTime(880, now + 0.06);
+      osc.frequency.setValueAtTime(1100, now + 0.12);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+  }
+
+  function playMissSound() {
+    ensureAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(200, now);
+    osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }
+
+  function playLevelUpSound() {
+    ensureAudio();
+    const notes = [523, 659, 784, 1047];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const t = audioCtx.currentTime + i * 0.08;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.1, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    });
+  }
+
+  // =============================================
+  // PARTICLE SYSTEM (Canvas)
+  // =============================================
+  const canvas = document.getElementById('particleCanvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  class Particle {
+    constructor(x, y, color) {
+      this.x = x;
+      this.y = y;
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 6 + 2;
+      this.vx = Math.cos(angle) * speed;
+      this.vy = Math.sin(angle) * speed;
+      this.life = 1;
+      this.decay = Math.random() * 0.025 + 0.015;
+      this.size = Math.random() * 4 + 1.5;
+      this.color = color;
+      this.gravity = 0.05;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.vy += this.gravity;
+      this.vx *= 0.98;
+      this.life -= this.decay;
+      this.size *= 0.99;
+    }
+    draw(ctx) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, this.life);
+      ctx.fillStyle = this.color;
+      ctx.shadowColor = this.color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, Math.max(0.5, this.size), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Ring burst particle
+  class RingParticle {
+    constructor(x, y, color) {
+      this.x = x;
+      this.y = y;
+      this.radius = 0;
+      this.maxRadius = Math.random() * 40 + 30;
+      this.life = 1;
+      this.color = color;
+      this.speed = Math.random() * 2 + 3;
+    }
+    update() {
+      this.radius += this.speed;
+      this.life = 1 - (this.radius / this.maxRadius);
+    }
+    draw(ctx) {
+      if (this.life <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, this.life * 0.6);
+      ctx.strokeStyle = this.color;
+      ctx.lineWidth = 2;
+      ctx.shadowColor = this.color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, Math.max(1, this.radius), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  let ringParticles = [];
+
+  function spawnHitParticles(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      particles.push(new Particle(x, y, color));
+    }
+    ringParticles.push(new RingParticle(x, y, color));
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => { p.update(); p.draw(ctx); });
+    particles = particles.filter(p => p.life > 0);
+
+    ringParticles.forEach(r => { r.update(); r.draw(ctx); });
+    ringParticles = ringParticles.filter(r => r.life > 0);
+
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  // =============================================
+  // CUSTOM CROSSHAIR
+  // =============================================
+  const crosshairRing = document.getElementById('crosshairRing');
+  const crosshairDot = document.getElementById('crosshairDot');
+
+  document.addEventListener('mousemove', (e) => {
+    crosshairRing.style.left = e.clientX + 'px';
+    crosshairRing.style.top = e.clientY + 'px';
+    crosshairDot.style.left = e.clientX + 'px';
+    crosshairDot.style.top = e.clientY + 'px';
+  });
+
+  document.addEventListener('mousedown', () => {
+    crosshairRing.classList.add('click');
+  });
+  document.addEventListener('mouseup', () => {
+    crosshairRing.classList.remove('click');
+  });
+
+  // =============================================
+  // GAME STATE
+  // =============================================
+  const GAME_DURATION = 60; // detik
+  const LEVEL_UP_SCORE = 500; // skor per level
+
+  let state = {
+    score: 0,
+    level: 1,
+    timeLeft: GAME_DURATION,
+    hits: 0,
+    misses: 0,
+    combo: 0,
+    maxCombo: 0,
+    totalClicks: 0,
+    isPlaying: false,
+    targets: [],
+    spawnTimer: null,
+    gameTimer: null,
+    tickTimer: null,
+    bestScore: parseInt(localStorage.getItem('neonStrikeBest') || '0'),
+  };
+
+  // Elemen DOM
+  const startScreen = document.getElementById('startScreen');
+  const gameOverScreen = document.getElementById('gameOverScreen');
+  const gameArea = document.getElementById('gameArea');
+  const hud = document.getElementById('hud');
+  const timerBarContainer = document.getElementById('timerBarContainer');
+  const timerBar = document.getElementById('timerBar');
+  const comboDisplay = document.getElementById('comboDisplay');
+  const comboCount = document.getElementById('comboCount');
+  const levelUpOverlay = document.getElementById('levelUpOverlay');
+  const levelUpText = document.getElementById('levelUpText');
+
+  // Tampilkan skor terbaik
+  document.getElementById('bestScoreDisplay').textContent = state.bestScore;
+
+  // =============================================
+  // GAME LOGIC
+  // =============================================
+
+  function getSpawnInterval() {
+    // Makin tinggi level, makin cepat spawn
+    return Math.max(300, 1200 - (state.level - 1) * 100);
+  }
+
+  function getTargetLifetime() {
+    // Makin tinggi level, makin pendek umur target
+    return Math.max(800, 2500 - (state.level - 1) * 200);
+  }
+
+  function getTargetSize() {
+    // Makin tinggi level, makin kecil
+    return Math.max(35, 65 - (state.level - 1) * 4);
+  }
+
+  function getMaxTargets() {
+    return Math.min(6, 2 + Math.floor(state.level / 2));
+  }
+
+  function getRandomTargetType() {
+    const r = Math.random();
+    if (state.level >= 3 && r < 0.15) return 'bonus';
+    if (state.level >= 2 && r < 0.35) return 'fast';
+    return 'normal';
+  }
+
+  function getTargetPoints(type) {
+    const base = type === 'bonus' ? 150 : type === 'fast' ? 100 : 50;
+    const comboMultiplier = 1 + Math.floor(state.combo / 5) * 0.5;
+    return Math.round(base * comboMultiplier);
+  }
+
+  function getTargetColor(type) {
+    if (type === 'fast') return '#ff3860';
+    if (type === 'bonus') return '#ffdd57';
+    return '#00ffc8';
+  }
+
+  function spawnTarget() {
+    if (!state.isPlaying) return;
+    if (state.targets.length >= getMaxTargets()) return;
+
+    const type = getRandomTargetType();
+    const size = getTargetSize();
+    const lifetime = type === 'fast' ? getTargetLifetime() * 0.6 : getTargetLifetime();
+    const padding = 80;
+
+    // Posisi acak, hindari area HUD dan tepi
+    const x = padding + Math.random() * (window.innerWidth - size - padding * 2);
+    const y = padding + 50 + Math.random() * (window.innerHeight - size - padding * 2 - 60);
+
+    const el = document.createElement('div');
+    el.className = `target target-${type}`;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.setProperty('--lifetime', lifetime + 'ms');
+    el.setAttribute('data-type', type);
+    el.setAttribute('data-points', getTargetPoints(type));
+
+    el.innerHTML = `
+      <div class="target-inner target-shrink">
+        <div class="target-ring"></div>
+        <div class="target-dot"></div>
+      </div>
+    `;
+
+    // Event klik
+    el.addEventListener('mousedown', (e) => {
+      e.stopPropagation();
+      hitTarget(el, e);
+    });
+
+    // Timeout: target hilang (dianggap miss)
+    const timeoutId = setTimeout(() => {
+      removeTarget(el, false);
+    }, lifetime);
+
+    el.setAttribute('data-timeout', timeoutId);
+
+    gameArea.appendChild(el);
+    state.targets.push(el);
+  }
+
+  function hitTarget(el, event) {
+    if (!state.isPlaying) return;
+
+    const type = el.getAttribute('data-type');
+    const points = parseInt(el.getAttribute('data-points'));
+    const color = getTargetColor(type);
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    // Clear timeout
+    clearTimeout(parseInt(el.getAttribute('data-timeout')));
+
+    // Update state
+    state.score += points;
+    state.hits++;
+    state.combo++;
+    state.totalClicks++;
+    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+    // Partikel
+    const pCount = type === 'bonus' ? 30 : type === 'fast' ? 20 : 15;
+    spawnHitParticles(cx, cy, color, pCount);
+
+    // Score popup
+    showScorePopup(cx, cy, points, color);
+
+    // Sound
+    playHitSound(type);
+
+    // Hapus target
+    removeTarget(el, true);
+
+    // Update HUD
+    updateHUD();
+
+    // Combo display
+    updateComboDisplay();
+
+    // Cek level up
+    const newLevel = Math.floor(state.score / LEVEL_UP_SCORE) + 1;
+    if (newLevel > state.level) {
+      state.level = newLevel;
+      showLevelUp(newLevel);
+      playLevelUpSound();
+      updateHUD();
+    }
+  }
+
+  function removeTarget(el, wasHit) {
+    if (!el.parentNode) return;
+    if (wasHit) {
+      el.style.transition = 'transform 0.15s, opacity 0.15s';
+      el.style.transform = 'scale(1.5)';
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 150);
+    } else {
+      // Target expired — miss
+      state.misses++;
+      state.totalClicks++;
+      state.combo = 0;
+      updateComboDisplay();
+      updateHUD();
+      el.remove();
+    }
+    state.targets = state.targets.filter(t => t !== el);
+  }
+
+  function handleMiss(event) {
+    if (!state.isPlaying) return;
+    // Pastikan bukan klik di target
+    if (event.target.closest('.target')) return;
+    // Pastikan bukan klik di UI
+    if (event.target.closest('.hud') || event.target.closest('.screen')) return;
+
+    state.misses++;
+    state.totalClicks++;
+    state.combo = 0;
+    updateComboDisplay();
+    updateHUD();
+
+    playMissSound();
+
+    // Flash merah
+    const flash = document.createElement('div');
+    flash.className = 'miss-flash';
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 300);
+  }
+
+  function showScorePopup(x, y, points, color) {
+    const popup = document.createElement('div');
+    popup.className = 'score-popup';
+    popup.style.left = x + 'px';
+    popup.style.top = y + 'px';
+    popup.style.color = color;
+    popup.style.textShadow = `0 0 10px ${color}`;
+    popup.textContent = '+' + points;
+    document.body.appendChild(popup);
+    setTimeout(() => popup.remove(), 800);
+  }
+
+  function updateComboDisplay() {
+    if (state.combo >= 2) {
+      comboDisplay.style.display = 'block';
+      comboCount.textContent = state.combo;
+      comboCount.classList.add('bump');
+      setTimeout(() => comboCount.classList.remove('bump'), 100);
+    } else {
+      comboDisplay.style.display = 'none';
+    }
+  }
+
+  function showLevelUp(level) {
+    levelUpText.textContent = 'LEVEL ' + level;
+    levelUpOverlay.style.display = 'flex';
+    // Restart animasi
+    levelUpText.style.animation = 'none';
+    levelUpText.offsetHeight; // reflow
+    levelUpText.style.animation = 'levelUpAnim 1.2s ease-out forwards';
+    setTimeout(() => {
+      levelUpOverlay.style.display = 'none';
+    }, 1200);
+  }
+
+  function updateHUD() {
+    document.getElementById('hudScore').textContent = state.score;
+    document.getElementById('hudLevel').textContent = state.level;
+    document.getElementById('hudTime').textContent = state.timeLeft;
+
+    const accuracy = state.totalClicks > 0
+      ? Math.round((state.hits / state.totalClicks) * 100)
+      : 100;
+    document.getElementById('hudAccuracy').textContent = accuracy + '%';
+
+    // Warna akurasi
+    const accEl = document.getElementById('hudAccuracy');
+    if (accuracy < 50) accEl.classList.add('danger');
+    else accEl.classList.remove('danger');
+
+    // Timer bar
+    const pct = (state.timeLeft / GAME_DURATION) * 100;
+    timerBar.style.width = pct + '%';
+    if (pct <= 20) {
+      timerBar.classList.add('low');
+    } else {
+      timerBar.classList.remove('low');
+    }
+  }
+
+  // =============================================
+  // GAME FLOW
+  // =============================================
+
+  function startGame() {
+    ensureAudio();
+
+    // Reset state
+    state.score = 0;
+    state.level = 1;
+    state.timeLeft = GAME_DURATION;
+    state.hits = 0;
+    state.misses = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.totalClicks = 0;
+    state.isPlaying = true;
+    state.targets = [];
+
+    // Bersihkan area
+    gameArea.innerHTML = '';
+
+    // Tampilkan/sembunyikan elemen
+    startScreen.classList.add('screen-hidden');
+    gameOverScreen.classList.add('screen-hidden');
+    gameArea.style.display = 'block';
+    hud.style.display = 'block';
+    timerBarContainer.style.display = 'block';
+    comboDisplay.style.display = 'none';
+
+    updateHUD();
+
+    // Mulai spawn target
+    spawnTarget(); // target pertama langsung muncul
+    state.spawnTimer = setInterval(() => {
+      spawnTarget();
+      // Kadang spawn 2 sekaligus di level tinggi
+      if (state.level >= 4 && Math.random() < 0.3) {
+        setTimeout(spawnTarget, 100);
+      }
+    }, getSpawnInterval());
+
+    // Timer tick setiap 100ms
+    state.tickTimer = setInterval(() => {
+      state.timeLeft = Math.max(0, state.timeLeft - 0.1);
+      // Update waktu di HUD
+      document.getElementById('hudTime').textContent = Math.ceil(state.timeLeft);
+
+      const pct = (state.timeLeft / GAME_DURATION) * 100;
+      timerBar.style.width = pct + '%';
+      if (pct <= 20) timerBar.classList.add('low');
+      else timerBar.classList.remove('low');
+
+      if (state.timeLeft <= 0) {
+        endGame();
+      }
+    }, 100);
+  }
+
+  function endGame() {
+    state.isPlaying = false;
+
+    clearInterval(state.spawnTimer);
+    clearInterval(state.tickTimer);
+
+    // Hapus semua target sisa
+    state.targets.forEach(t => {
+      clearTimeout(parseInt(t.getAttribute('data-timeout')));
+      t.remove();
+    });
+    state.targets = [];
+
+    // Sembunyikan HUD
+    gameArea.style.display = 'none';
+    hud.style.display = 'none';
+    timerBarContainer.style.display = 'none';
+    comboDisplay.style.display = 'none';
+
+    // Cek skor terbaik
+    const isNewBest = state.score > state.bestScore;
+    if (isNewBest) {
+      state.bestScore = state.score;
+      localStorage.setItem('neonStrikeBest', state.bestScore.toString());
+    }
+
+    // Tampilkan game over screen
+    document.getElementById('finalScore').textContent = state.score;
+    document.getElementById('finalLevel').textContent = state.level;
+    document.getElementById('finalHits').textContent = state.hits;
+    document.getElementById('finalMisses').textContent = state.misses;
+    document.getElementById('finalMaxCombo').textContent = state.maxCombo;
+
+    const accuracy = state.totalClicks > 0
+      ? Math.round((state.hits / state.totalClicks) * 100)
+      : 0;
+    document.getElementById('finalAccuracy').textContent = accuracy + '%';
+
+    const badge = document.getElementById('newBestBadge');
+    badge.classList.toggle('show', isNewBest);
+
+    document.getElementById('bestScoreDisplay').textContent = state.bestScore;
+
+    gameOverScreen.classList.remove('screen-hidden');
+  }
+
+  function goToMenu() {
+    gameOverScreen.classList.add('screen-hidden');
+    gameArea.style.display = 'none';
+    hud.style.display = 'none';
+    timerBarContainer.style.display = 'none';
+    comboDisplay.style.display = 'none';
+    startScreen.classList.remove('screen-hidden');
+  }
+
+  // =============================================
+  // EVENT LISTENERS
+  // =============================================
+
+  document.getElementById('btnStart').addEventListener('click', startGame);
+  document.getElementById('btnRestart').addEventListener('click', startGame);
+  document.getElementById('btnMenu').addEventListener('click', goToMenu);
+
+  // Klik kosong = miss
+  document.addEventListener('mousedown', handleMiss);
+
+  // Keyboard shortcut
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (!startScreen.classList.contains('screen-hidden')) {
+        e.preventDefault();
+        startGame();
+      } else if (!gameOverScreen.classList.contains('screen-hidden')) {
+        e.preventDefault();
+        startGame();
+      }
+    }
+    if (e.key === 'Escape' && !gameOverScreen.classList.contains('screen-hidden')) {
+      goToMenu();
+    }
+  });
+
+  // Hide default cursor on game area
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest('#gameArea') || e.target.closest('.screen')) {
+      document.body.style.cursor = 'none';
+      crosshairRing.style.display = 'block';
+      crosshairDot.style.display = 'block';
+    }
+  });
+
+  // Tampilkan crosshair di semua area game-related
+  crosshairRing.style.display = 'block';
+  crosshairDot.style.display = 'block';
+  document.body.style.cursor = 'none';
+
+  // =============================================
+  // AMBIENT FLOATING PARTICLES (background)
+  // =============================================
+  function spawnAmbientParticle() {
+    if (particles.length > 200) return; // batas partikel
+    const x = Math.random() * canvas.width;
+    const y = canvas.height + 10;
+    const p = new Particle(x, y, 'rgba(0,255,200,0.3)');
+    p.vx = (Math.random() - 0.5) * 0.5;
+    p.vy = -(Math.random() * 0.8 + 0.3);
+    p.gravity = -0.005;
+    p.decay = 0.003;
+    p.size = Math.random() * 1.5 + 0.5;
+    particles.push(p);
+  }
+
+  setInterval(spawnAmbientParticle, 200);
+</script>
+</body>
+</html>
