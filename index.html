@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEON STRIKE — Geografi Edition</title>
+<title>NEON STRIKE — Matematika Edition</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
@@ -21,9 +21,7 @@
     --glow: 0 0 20px rgba(0,255,200,0.3), 0 0 60px rgba(0,255,200,0.1);
     --quiz-bg: rgba(8,12,22,0.96);
   }
-
   * { margin:0; padding:0; box-sizing:border-box; }
-
   body {
     font-family: 'Space Grotesk', sans-serif;
     background: var(--bg);
@@ -33,7 +31,6 @@
     width: 100vw;
     cursor: none;
   }
-
   .bg-grid {
     position: fixed; inset: 0;
     background-image:
@@ -43,11 +40,7 @@
     animation: gridMove 20s linear infinite;
     z-index: 0;
   }
-  @keyframes gridMove {
-    0% { transform: translate(0,0); }
-    100% { transform: translate(60px,60px); }
-  }
-
+  @keyframes gridMove { 0%{transform:translate(0,0);} 100%{transform:translate(60px,60px);} }
   .blob {
     position: fixed; border-radius: 50%;
     filter: blur(100px); opacity: 0.15;
@@ -59,17 +52,14 @@
   @keyframes bf1 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(80px,60px) scale(1.15);} }
   @keyframes bf2 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(-60px,-80px) scale(1.1);} }
   @keyframes bf3 { 0%,100%{transform:translate(-50%,-50%) scale(1);} 50%{transform:translate(-40%,-60%) scale(1.3);} }
-
   .scanline {
     position: fixed; inset: 0;
     background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,200,0.008) 2px,rgba(0,255,200,0.008) 4px);
     pointer-events: none; z-index: 1;
   }
-
   #particleCanvas { position:fixed;inset:0;z-index:2;pointer-events:none; }
   #gameArea { position:fixed;inset:0;z-index:3;display:none; }
 
-  /* === TARGET === */
   .target {
     position:absolute;border-radius:50%;cursor:none;
     transform:scale(0);
@@ -88,7 +78,6 @@
   }
   .target-dot { width:30%;height:30%;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff; }
   .target-shrink { animation:shrinkAway var(--lifetime) linear forwards; }
-
   @keyframes tSpawn { 0%{transform:scale(0) rotate(-180deg);opacity:0;} 100%{transform:scale(1) rotate(0);opacity:1;} }
   @keyframes rPulse { 0%,100%{transform:scale(1);opacity:.5;} 50%{transform:scale(1.3);opacity:.2;} }
   @keyframes shrinkAway { 0%{transform:scale(1);opacity:1;} 80%{transform:scale(.6);opacity:.6;} 100%{transform:scale(.1);opacity:0;} }
@@ -100,7 +89,6 @@
   .target-bonus .target-ring { border-color:var(--warning); }
   .target-bonus .target-dot { width:40%;height:40%; }
 
-  /* === HUD === */
   .hud {
     position:fixed;top:0;left:0;right:0;z-index:10;display:none;
     padding:14px 24px;
@@ -113,8 +101,6 @@
   .hud-value.danger { color:var(--danger); }
   .hud-value.warning { color:var(--warning); }
   .hud-center { display:flex;flex-direction:column;align-items:center;gap:2px; }
-
-  /* Quiz HUD indicator */
   .hud-quiz-next {
     display:flex;align-items:center;gap:6px;
     font-size:11px;color:var(--muted);letter-spacing:1px;
@@ -132,7 +118,6 @@
   }
   .timer-bar.low { background:linear-gradient(90deg,var(--danger),#ff6b6b);box-shadow:0 0 15px rgba(255,56,96,.5); }
 
-  /* === COMBO === */
   .combo-display {
     position:fixed;top:50%;right:40px;transform:translateY(-50%);
     z-index:10;display:none;text-align:right;pointer-events:none;
@@ -158,7 +143,6 @@
   }
   @keyframes mfA { 0%{opacity:1;} 100%{opacity:0;} }
 
-  /* === SCREENS === */
   .screen {
     position:fixed;inset:0;z-index:50;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -166,9 +150,7 @@
   }
   .screen-hidden { display:none !important; }
 
-  /* === START SCREEN === */
   #startScreen { background:radial-gradient(ellipse at center,rgba(0,255,200,.04) 0%,transparent 70%); }
-
   .logo-container { margin-bottom:40px;position:relative; }
   .logo-title {
     font-family:'Orbitron',monospace;font-size:clamp(36px,8vw,80px);
@@ -202,7 +184,6 @@
   .instr-icon.green { color:var(--accent); }
   .instr-icon.red { color:var(--danger); }
   .instr-icon.yellow { color:var(--warning); }
-  .instr-icon.blue { color:#38bdf8; }
   .instr-text { font-size:12px;color:var(--muted);line-height:1.5; }
   .instr-text strong { color:var(--fg);font-weight:600; }
 
@@ -228,19 +209,18 @@
   .quiz-overlay {
     position:fixed;inset:0;z-index:60;display:none;
     align-items:center;justify-content:center;
-    background:rgba(8,12,22,0.85);
-    backdrop-filter:blur(12px);
+    background:rgba(8,12,22,0.88);
+    backdrop-filter:blur(14px);
     animation:quizIn .3s ease-out;
   }
   @keyframes quizIn { 0%{opacity:0;} 100%{opacity:1;} }
-
   .quiz-card {
     background:var(--quiz-bg);
     border:1px solid rgba(0,255,200,.2);
     border-radius:20px;
     padding:32px 36px;
-    max-width:560px;
-    width:90%;
+    max-width:580px;
+    width:92%;
     box-shadow:0 0 60px rgba(0,255,200,.08);
     position:relative;
     overflow:hidden;
@@ -249,10 +229,9 @@
     content:'';position:absolute;top:0;left:0;right:0;height:3px;
     background:linear-gradient(90deg,var(--accent),var(--warning),var(--danger));
   }
-
   .quiz-header {
     display:flex;align-items:center;justify-content:space-between;
-    margin-bottom:20px;
+    margin-bottom:18px;
   }
   .quiz-badge {
     font-family:'Orbitron',monospace;font-size:10px;letter-spacing:3px;
@@ -267,7 +246,6 @@
   }
   .quiz-timer.low { color:var(--danger);animation:timerPulse .5s ease-in-out infinite; }
   @keyframes timerPulse { 0%,100%{opacity:1;} 50%{opacity:.5;} }
-
   .quiz-progress-bar {
     width:100%;height:3px;background:rgba(255,255,255,.06);
     border-radius:4px;margin-bottom:22px;overflow:hidden;
@@ -277,14 +255,11 @@
     transition:width .1s linear;
   }
   .quiz-progress-fill.low { background:var(--danger); }
-
   .quiz-question {
     font-size:17px;font-weight:600;line-height:1.6;
     color:var(--fg);margin-bottom:24px;
   }
-
   .quiz-options { display:flex;flex-direction:column;gap:10px; }
-
   .quiz-option {
     display:flex;align-items:center;gap:14px;
     padding:14px 18px;border-radius:12px;
@@ -299,7 +274,6 @@
     transform:translateX(4px);
   }
   .quiz-option:active { transform:translateX(4px) scale(.98); }
-
   .opt-letter {
     width:32px;height:32px;border-radius:8px;
     background:rgba(255,255,255,.05);
@@ -309,28 +283,16 @@
     color:var(--muted);flex-shrink:0;
     transition:all .2s;
   }
-  .quiz-option:hover .opt-letter {
-    border-color:rgba(0,255,200,.4);color:var(--accent);
-  }
-
+  .quiz-option:hover .opt-letter { border-color:rgba(0,255,200,.4);color:var(--accent); }
   .quiz-option.correct {
-    border-color:rgba(0,255,200,.6);background:rgba(0,255,200,.1);
-    pointer-events:none;
+    border-color:rgba(0,255,200,.6);background:rgba(0,255,200,.1);pointer-events:none;
   }
-  .quiz-option.correct .opt-letter {
-    background:var(--accent);color:var(--bg);border-color:var(--accent);
-  }
+  .quiz-option.correct .opt-letter { background:var(--accent);color:var(--bg);border-color:var(--accent); }
   .quiz-option.wrong {
-    border-color:rgba(255,56,96,.6);background:rgba(255,56,96,.1);
-    pointer-events:none;
+    border-color:rgba(255,56,96,.6);background:rgba(255,56,96,.1);pointer-events:none;
   }
-  .quiz-option.wrong .opt-letter {
-    background:var(--danger);color:#fff;border-color:var(--danger);
-  }
-  .quiz-option.dimmed {
-    opacity:.3;pointer-events:none;
-  }
-
+  .quiz-option.wrong .opt-letter { background:var(--danger);color:#fff;border-color:var(--danger); }
+  .quiz-option.dimmed { opacity:.3;pointer-events:none; }
   .quiz-result {
     position:absolute;inset:0;display:none;
     align-items:center;justify-content:center;
@@ -351,18 +313,16 @@
     margin-top:8px;opacity:.7;
   }
 
-  /* === GAME OVER === */
   #gameOverScreen { background:rgba(10,14,23,.92);backdrop-filter:blur(20px); }
   .go-title { font-family:'Orbitron',monospace;font-size:clamp(28px,6vw,48px);font-weight:900;color:var(--danger);text-shadow:0 0 40px rgba(255,56,96,.3);margin-bottom:8px; }
   .go-subtitle { font-size:13px;color:var(--muted);letter-spacing:4px;text-transform:uppercase;margin-bottom:32px; }
-
   .stats-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;max-width:560px;width:100%;margin-bottom:32px; }
   .stat-card { background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center;backdrop-filter:blur(10px); }
   .stat-value { font-family:'Orbitron',monospace;font-size:24px;font-weight:900;color:var(--accent);line-height:1.2; }
   .stat-value.red { color:var(--danger); }
   .stat-value.yellow { color:var(--warning); }
+  .stat-value.blue { color:#38bdf8; }
   .stat-label { font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px; }
-
   .best-score-badge {
     display:none;background:linear-gradient(135deg,rgba(255,221,87,.15),rgba(255,221,87,.05));
     border:1px solid rgba(255,221,87,.3);color:var(--warning);
@@ -385,7 +345,6 @@
   }
   @keyframes luA { 0%{transform:scale(.3) rotate(-10deg);opacity:0;} 30%{transform:scale(1.2) rotate(3deg);opacity:1;} 60%{transform:scale(1) rotate(0);opacity:1;} 100%{transform:scale(1.5);opacity:0;} }
 
-  /* Crosshair */
   .crosshair-ring {
     position:fixed;width:30px;height:30px;border:2px solid rgba(0,255,200,.4);
     border-radius:50%;pointer-events:none;z-index:100;
@@ -397,8 +356,6 @@
     border-radius:50%;pointer-events:none;z-index:100;
     transform:translate(-50%,-50%);box-shadow:0 0 6px var(--accent);
   }
-
-  /* Quiz correct/wrong flash on game area */
   .quiz-correct-flash { position:fixed;inset:0;background:rgba(0,255,200,.06);z-index:55;pointer-events:none;animation:mfA .4s ease-out forwards; }
   .quiz-wrong-flash { position:fixed;inset:0;background:rgba(255,56,96,.06);z-index:55;pointer-events:none;animation:mfA .4s ease-out forwards; }
 
@@ -411,12 +368,13 @@
     .combo-display { right:12px; }
     .combo-count { font-size:36px; }
     .stats-grid { grid-template-columns:repeat(2,1fr); }
-    .quiz-card { padding:24px 20px; }
+    .quiz-card { padding:24px 18px; }
     .quiz-question { font-size:15px; }
-    .quiz-option { padding:12px 14px;font-size:14px; }
-    .logo-edition { font-size:9px; }
+    .quiz-option { padding:12px 14px;font-size:13px;gap:10px; }
+    .opt-letter { width:28px;height:28px;font-size:11px; }
+    .logo-edition { font-size:9px;letter-spacing:3px; }
+    .hud-quiz-next { font-size:9px; }
   }
-
   @media (prefers-reduced-motion:reduce) {
     *,*::before,*::after { animation-duration:.01ms!important;transition-duration:.01ms!important; }
   }
@@ -430,10 +388,8 @@
 <div class="blob blob-3"></div>
 <div class="scanline"></div>
 <canvas id="particleCanvas"></canvas>
-
 <div class="crosshair-ring" id="crosshairRing"></div>
 <div class="crosshair-dot" id="crosshairDot"></div>
-
 <div id="gameArea"></div>
 
 <!-- HUD -->
@@ -451,16 +407,14 @@
 </div>
 
 <div class="timer-bar-container" id="timerBarContainer"><div class="timer-bar" id="timerBar"></div></div>
-
 <div class="combo-display" id="comboDisplay"><div class="combo-count" id="comboCount">0</div><div class="combo-label">Combo</div></div>
-
 <div class="level-up-overlay" id="levelUpOverlay"><div class="level-up-text" id="levelUpText">LEVEL 2</div></div>
 
 <!-- QUIZ OVERLAY -->
 <div class="quiz-overlay" id="quizOverlay">
   <div class="quiz-card" id="quizCard">
     <div class="quiz-header">
-      <div class="quiz-badge"><i class="fa-solid fa-globe" style="margin-right:5px;"></i> Geografi Kelas 10</div>
+      <div class="quiz-badge"><i class="fa-solid fa-square-root-variable" style="margin-right:5px;"></i> Matematika Kelas 10</div>
       <div class="quiz-timer" id="quizTimer"><i class="fa-solid fa-hourglass-half"></i> <span id="quizTimerVal">8</span></div>
     </div>
     <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
@@ -484,7 +438,7 @@
   <div class="logo-container">
     <div class="logo-title">NEON <span>STRIKE</span></div>
     <div class="logo-sub">Reflex Training Game</div>
-    <div class="logo-edition"><i class="fa-solid fa-earth-asia" style="margin-right:6px;"></i> Geografi Kelas 10 SMA Edition</div>
+    <div class="logo-edition"><i class="fa-solid fa-square-root-variable" style="margin-right:6px;"></i> Matematika Kelas 10 SMA Edition</div>
     <div class="logo-line"></div>
   </div>
 
@@ -494,12 +448,12 @@
       <div class="instr-text"><strong>Klik target</strong> neon untuk mendapatkan skor</div>
     </div>
     <div class="instr-card">
-      <i class="fa-solid fa-globe instr-icon yellow"></i>
-      <div class="instr-text"><strong>Setiap 5 detik</strong> muncul soal geografi kelas 10</div>
+      <i class="fa-solid fa-calculator instr-icon yellow"></i>
+      <div class="instr-text"><strong>Setiap 5 detik</strong> muncul soal matematika kelas 10</div>
     </div>
     <div class="instr-card">
       <i class="fa-solid fa-check instr-icon green"></i>
-      <div class="instr-text"><strong>Jawab benar</strong> dapat +200 skor, salah -5 detik waktu</div>
+      <div class="instr-text"><strong>Jawab benar</strong> dapat +200 skor, salah -5 detik</div>
     </div>
     <div class="instr-card">
       <i class="fa-solid fa-skull instr-icon red"></i>
@@ -528,7 +482,7 @@
     <div class="stat-card"><div class="stat-value red" id="finalMisses">0</div><div class="stat-label">Misses</div></div>
     <div class="stat-card"><div class="stat-value" id="finalAccuracy">0%</div><div class="stat-label">Akurasi</div></div>
     <div class="stat-card"><div class="stat-value yellow" id="finalMaxCombo">0</div><div class="stat-label">Max Combo</div></div>
-    <div class="stat-card"><div class="stat-value" id="finalQuizCorrect" style="color:#38bdf8;">0</div><div class="stat-label">Kuis Benar</div></div>
+    <div class="stat-card"><div class="stat-value blue" id="finalQuizCorrect">0</div><div class="stat-label">Kuis Benar</div></div>
     <div class="stat-card"><div class="stat-value red" id="finalQuizWrong">0</div><div class="stat-label">Kuis Salah</div></div>
   </div>
   <div class="btn-group">
@@ -539,51 +493,93 @@
 
 <script>
 // =============================================
-// BANK SOAL GEOGRAFI KELAS 10 SMA
+// BANK SOAL MATEMATIKA KELAS 10 SMA
 // =============================================
 const quizBank = [
-  { q: "Manakah yang merupakan objek material geografi?", o: ["Penduduk","Iklim","Kebudayaan","Perekonomian"], a: 1 },
-  { q: "Siapa tokoh yang dianggap bapak geografi modern?", o: ["Eratosthenes","Immanuel Kant","Alexander von Humboldt","Ptolemaios"], a: 2 },
-  { q: "Prinsip geografi yang mempelajari keterkaitan antar fenomena geospasial disebut...", o: ["Distribusi","Interelasi","Korologi","Deskripsi"], a: 1 },
-  { q: "Pendekatan geografi yang menekankan pada lokasi relatif suatu fenomena adalah pendekatan...", o: ["Spasial","Ekologis","Kompleks Regional","Kartografi"], a: 0 },
-  { q: "Skala peta 1:250.000 berarti 1 cm di peta sama dengan...", o: ["250 m di lapangan","2,5 km di lapangan","25 km di lapangan","250 km di lapangan"], a: 1 },
-  { q: "Lapisan atmosfer yang memiliki suhu paling tinggi adalah...", o: ["Troposfer","Stratosfer","Mesosfer","Termosfer"], a: 3 },
-  { q: "Unsur peta yang menunjukkan hubungan jarak pada peta dengan jarak sebenarnya adalah...", o: ["Legenda","Judul","Skala","Orientasi"], a: 2 },
-  { q: "Sistem informasi geografis (SIG) memiliki tiga komponen utama, yaitu...", o: ["Hardware, software, data","Input, proses, output","Raster, vektor, atribut","Peta, foto, tabel"], a: 0 },
-  { q: "Lapisan litosfer yang bersifat plastis dan dapat mengalir perlahan disebut...", o: ["Krusta","Mantel","Inti luar","Inti dalam"], a: 1 },
-  { q: "Proses pelapukan batuan oleh air hujan yang mengandung CO2 membentuk asam karbonat termasuk pelapukan...", o: ["Fisika","Kimia","Biologi","Mekanik"], a: 1 },
-  { q: "Peta yang menampilkan keadaan permukaan bumi dengan garis kontur disebut peta...", o: ["Topografi","Tematik","Kadaster","Geologi"], a: 0 },
-  { q: "Lempeng tektonik Indonesia yang bergerak ke arah barat daya adalah...", o: ["Lempeng Eurasia","Lempeng Indo-Australia","Lempeng Pasifik","Lempeng Filipina"], a: 1 },
-  { q: "Frekuensi gelombang seismik yang tidak dapat melewati cairan inti bumi adalah...", o: ["Gelombang P primer","Gelombang S sekunder","Gelombang Love","Gelombang Rayleigh"], a: 1 },
-  { q: "Remote sensing menggunakan sensor yang tidak menyentuh objek yang diamati. Sensor pasif berarti...", o: ["Menghasilkan energi sendiri","Mengandalkan energi matahari","Menggunakan radar","Menggunakan sonar"], a: 1 },
-  { q: "Tekanan udara pada ketinggian tertentu dikatakan rendah apabila...", o: ["Suhu udara sangat rendah","Massa udara lebih ringan","Kelembapan sangat tinggi","Angin bertiup kencang"], a: 1 },
-  { q: "Gunung api berjenis perisai (shield volcano) biasanya terbentuk dari lava bertipe...", o: ["Asam dan kental","Basa dan encer","Intermediate","Piroklastik"], a: 1 },
-  { q: "Hujan yang terjadi karena udara panas naik secara konveksi disebut hujan...", o: ["Orografis","Frontal","Zenithal (konvektif)","Siklonal"], a: 2 },
-  { q: "Sumber energi panas bumi (geothermal) berasal dari...", o: ["Matahari","Peluruhan radioaktif di inti bumi","Gesekan lempeng tektonik","Rotasi bumi"], a: 1 },
-  { q: "Ciri khas peta berbasis komputer (digital) dibanding peta konvensional adalah...", o: ["Lebih mahal dibuat","Dapat diperbarui dengan cepat","Tidak memerlukan data","Hanya bisa dilihat di kertas"], a: 1 },
-  { q: "Dalam hidrosfer, air laut tersusun dari garam terutama...", o: ["Kalium klorida","Kalsium karbonat","Natrium klorida","Magnesium sulfat"], a: 2 },
-  { q: "Pendekatan geografi yang mengkaji hubungan manusia dengan lingkungan hidupnya disebut pendekatan...", o: ["Spasial","Ekologis","Korologis","Historis"], a: 1 },
-  { q: "Proses pembentukan tanah dari pelapukan batuan induk disebut...", o: ["Erosi","Sedimentasi","Pedogenesis","Diagenesis"], a: 2 },
-  { q: "Suhu rata-rata permukaan bumi saat ini sekitar...", o: ["10°C","15°C","20°C","25°C"], a: 1 },
-  { q: "Iklim laut (maritime) memiliki ciri...", o: ["Suhu siang sangat panas","Suhu malam sangat dingin","Amplitudo suhu kecil","Curah hujan sangat rendah"], a: 2 },
-  { q: "Lapisan ozon terdapat pada lapisan atmosfer...", o: ["Troposfer","Stratosfer","Mesosfer","Termosfer"], a: 1 },
-  { q: "Peta yang khusus menampilkan satu tema tertentu disebut peta...", o: ["Umum","Topografi","Tematik","Kadaster"], a: 2 },
-  { q: "Gempa bumi tektonik disebabkan oleh...", o: ["Letusan gunung berapi","Longsor massal","Pergerakan lempeng tektonik","Aktivitas tambang bawah tanah"], a: 2 },
-  { q: "Arus laut yang bergerak dari kutub ke ekuator bersifat...", o: ["Hangat","Dingin","Netral","Tidak berubah suhu"], a: 1 },
-  { q: "Fenomena El Nino menyebabkan di Indonesia...", o: ["Curah hujan meningkat","Kekeringan berkepanjangan","Suhu turun drastis","Angin siklon meningkat"], a: 1 },
-  { q: "Konsep geografi yang berkaitan dengan pola persebaran fenomena di permukaan bumi adalah konsep...", o: ["Lokasi","Jarak","Pola","Morfoligi"], a: 2 },
-  { q: "Batuan sedimen yang terbentuk dari pemadatan material vulkanik disebut...", o: ["Batuan karbonat","Batuan klastika","Batuan evaporit","Batuan vulkanik klastika"], a: 3 },
-  { q: "Projeksi peta yang paling cocok untuk peta dunia agar luas wilayah akurat adalah...", o: ["Mercator","Mollweide","Azimutal","Konik"], a: 1 },
-  { q: "Biosfer adalah lapisan bumi tempat...", o: ["Hanya tumbuhan hidup","Hewan dan tumbuhan hidup","Makhluk hidup berinteraksi dengan lingkungan","Organisme laut saja"], a: 2 },
-  { q: "Data spasial dalam SIG yang merepresentasikan batas wilayah menggunakan model...", o: ["Raster","Vektor","Tabel","Grid"], a: 1 },
-  { q: "Angin muson barat di Indonesia terjadi pada bulan...", o: ["April–Oktober","Oktober–April","Juni–Agustus","Sepember–November"], a: 1 },
+  // Bentuk Akar & Pangkat
+  { q: "Hasil dari \u221A48 + \u221A75 adalah...", o: ["9\u221A3","7\u221A3","5\u221A3","13\u221A3"], a: 0 },
+  { q: "Sederhanakan: (3\u221A2)\u00B2", o: ["18","12","9\u221A2","6\u221A2"], a: 0 },
+  { q: "Nilai dari 2\u00B3 \u00D7 2\u207B\u2075 adalah...", o: ["1/4","1/8","4","1/16"], a: 0 },
+  { q: "Bentuk sederhana dari \u221A(50) \u00D7 \u221A(8) adalah...", o: ["20","10\u221A2","40","20\u221A2"], a: 0 },
+  { q: "Hasil dari (a\u00BD \u00D7 a\u00BE) / a\u00BC adalah...", o: ["a","a\u00B2","a\u00B3","a\u00BD"], a: 0 },
+
+  // Persamaan Nilai Mutlak
+  { q: "Himpunan penyelesaian |2x - 3| = 5 adalah...", o: ["{4, -1}","{4, 1}","{-4, -1}","{4}"], a: 0 },
+  { q: "Penyelesaian dari |x + 2| < 7 adalah...", o: ["-9 < x < 5","-5 < x < 9","x < 5 atau x > -9","-7 < x < 2"], a: 0 },
+
+  // Fungsi Kuadrat
+  { q: "Titik puncak grafik y = x\u00B2 - 4x + 3 adalah...", o: ["(2, -1)","(-2, 15)","(2, 3)","(-2, -1)"], a: 0 },
+  { q: "Sumbu simetri dari y = 2x\u00B2 + 8x + 5 adalah...", o: ["x = -2","x = 2","x = -4","x = 4"], a: 0 },
+  { q: "Akar-akar persamaan x\u00B2 - 5x + 6 = 0 adalah...", o: ["2 dan 3","-2 dan -3","1 dan 6","-1 dan -6"], a: 0 },
+  { q: "Diskriminan dari x\u00B2 + 4x + 1 = 0 adalah...", o: ["12","8","16","4"], a: 0 },
+
+  // SPLDV
+  { q: "Nilai x dari sistem: x + y = 7 dan x - y = 3 adalah...", o: ["5","4","3","6"], a: 0 },
+  { q: "Penyelesaian 2x + 3y = 12 dan x - y = 1 adalah...", o: ["(3, 2)","(2, 3)","(4, 1)","(1, 4)"], a: 0 },
+
+  // Matriks
+  { q: "Jika A = [[2,3],[1,4]], maka determinan A adalah...", o: ["5","11","8","-5"], a: 0 },
+  { q: "Hasil perkalian [[1,2],[3,4]] \u00D7 [[5],[6]] adalah...", o: ["[[17],[39]]","[[17],[30]]","[[11],[24]]","[[17],[33]]"], a: 0 },
+  { q: "Inverse matriks [[3,0],[0,4]] adalah...", o: ["[[1/3,0],[0,1/4]]","[[3,0],[0,4]]","[[-3,0],[0,-4]]","[[0,1/3],[1/4,0]]"], a: 0 },
+
+  // Barisan & Deret Aritmatika
+  { q: "Suku ke-20 dari barisan 3, 7, 11, 15, ... adalah...", o: ["79","80","81","77"], a: 0 },
+  { q: "Jumlah 10 suku pertama deret 2 + 5 + 8 + 11 + ... adalah...", o: ["155","160","145","165"], a: 0 },
+  { q: "Jika U5 = 17 dan U9 = 29 pada barisan aritmatika, maka U1 adalah...", o: ["5","3","7","9"], a: 0 },
+
+  // Barisan & Deret Geometri
+  { q: "Suku ke-6 dari barisan geometri 3, 6, 12, 24, ... adalah...", o: ["96","48","192","72"], a: 0 },
+  { q: "Jumlah tak hingga deret 9 + 3 + 1 + 1/3 + ... adalah...", o: ["13,5","12","15","27/2"], a: 0 },
+  { q: "Rasio dari barisan geometri 2, -6, 18, -54, ... adalah...", o: ["-3","3","-2","2"], a: 0 },
+
+  // Logaritma
+  { q: "Nilai dari log\u2082 32 adalah...", o: ["5","4","3","6"], a: 0 },
+  { q: "Nilai dari log\u2083 81 adalah...", o: ["4","3","9","2"], a: 0 },
+  { q: "Hasil dari log\u2082 (8 \u00D7 4) adalah...", o: ["5","3","6","4"], a: 0 },
+  { q: "Jika 3\u02E3 = 81, maka x = ...", o: ["4","3","5","2"], a: 0 },
+
+  // Trigonometri
+  { q: "Nilai sin 30\u00B0 adalah...", o: ["1/2","\u221A2/2","\u221A3/2","1"], a: 0 },
+  { q: "Nilai cos 60\u00B0 adalah...", o: ["1/2","\u221A2/2","\u221A3/2","0"], a: 0 },
+  { q: "Nilai tan 45\u00B0 adalah...", o: ["1","\u221A3","\u221A3/3","0"], a: 0 },
+  { q: "Jumlah sudut dalam segitiga ABC adalah 180\u00B0. Jika A = 50\u00B0 dan B = 70\u00B0, maka C = ...", o: ["60\u00B0","50\u00B0","70\u00B0","40\u00B0"], a: 0 },
+  { q: "Nilai sin\u00B2 45\u00B0 + cos\u00B2 45\u00B0 adalah...", o: ["1","2","1/2","\u221A2"], a: 0 },
+  { q: "Pada segitiga siku-siku, sudut yang menghadapi sisi terpanjang disebut sudut...", o: ["Siku-siku","Lancip","Tumpul","Refleks"], a: 0 },
+
+  // Komposisi Fungsi & Fungsi Invers
+  { q: "Jika f(x) = 2x + 1, maka f(3) = ...", o: ["7","6","5","8"], a: 0 },
+  { q: "Invers dari f(x) = 2x + 4 adalah...", o: ["f\u207B\u00B9(x) = (x-4)/2","f\u207B\u00B9(x) = 2x - 4","f\u207B\u00B9(x) = (x+4)/2","f\u207B\u00B9(x) = x/2 - 4"], a: 0 },
+  { q: "Jika f(x) = x + 3 dan g(x) = 2x, maka (f \u2218 g)(x) = ...", o: ["2x + 3","2x + 6","x + 6","2(x + 3)"], a: 0 },
+
+  // Pertidaksamaan Kuadrat
+  { q: "Himpunan penyelesaian x\u00B2 - 4 < 0 adalah...", o: ["-2 < x < 2","x < -2 atau x > 2","x < 2","-2 < x"], a: 0 },
+  { q: "Himpunan penyelesaian dari x\u00B2 - 5x + 6 \u2264 0 adalah...", o: ["2 \u2264 x \u2264 3","x \u2264 2 atau x \u2265 3","2 < x < 3","x < 2 atau x > 3"], a: 0 },
+
+  // Statistika
+  { q: "Mean dari data 5, 7, 3, 8, 7 adalah...", o: ["6","7","5","8"], a: 0 },
+  { q: "Median dari data 3, 5, 7, 9, 11 adalah...", o: ["7","5","9","6"], a: 0 },
+  { q: "Modus dari data 4, 6, 4, 7, 6, 4, 8 adalah...", o: ["4","6","7","8"], a: 0 },
 ];
 
-// Acak urutan soal
+// Acak urutan soal, dan acak posisi jawaban benar
 let shuffledQuiz = [];
-
 function shuffleQuiz() {
   shuffledQuiz = [...quizBank].sort(() => Math.random() - 0.5);
+  // Acak posisi jawaban benar untuk setiap soal
+  shuffledQuiz = shuffledQuiz.map(soal => {
+    const correctText = soal.o[soal.a];
+    const others = soal.o.filter((_, i) => i !== soal.a);
+    // Fisher-Yates pada others
+    for (let i = others.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [others[i], others[j]] = [others[j], others[i]];
+    }
+    // Posisi acak untuk jawaban benar
+    const newPos = Math.floor(Math.random() * 4);
+    const newOptions = [...others];
+    newOptions.splice(newPos, 0, correctText);
+    return { q: soal.q, o: newOptions, a: newPos };
+  });
 }
 
 // =============================================
@@ -596,20 +592,16 @@ function ensureAudio() { if(!audioCtx) audioCtx = new AudioCtx(); if(audioCtx.st
 function playHitSound(type) {
   ensureAudio();
   const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-  o.connect(g); g.connect(audioCtx.destination);
-  const t=audioCtx.currentTime;
+  o.connect(g); g.connect(audioCtx.destination); const t=audioCtx.currentTime;
   if(type==='normal'){ o.type='sine'; o.frequency.setValueAtTime(880,t); o.frequency.exponentialRampToValueAtTime(1320,t+.05); g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+.15); o.start(t); o.stop(t+.15); }
   else if(type==='fast'){ o.type='square'; o.frequency.setValueAtTime(1200,t); o.frequency.exponentialRampToValueAtTime(1800,t+.04); g.gain.setValueAtTime(.08,t); g.gain.exponentialRampToValueAtTime(.001,t+.1); o.start(t); o.stop(t+.1); }
   else{ o.type='sine'; o.frequency.setValueAtTime(660,t); o.frequency.setValueAtTime(880,t+.06); o.frequency.setValueAtTime(1100,t+.12); g.gain.setValueAtTime(.1,t); g.gain.exponentialRampToValueAtTime(.001,t+.25); o.start(t); o.stop(t+.25); }
 }
 function playMissSound() {
   ensureAudio();
-  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-  o.connect(g); g.connect(audioCtx.destination);
-  const t=audioCtx.currentTime;
-  o.type='sawtooth'; o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(80,t+.15);
-  g.gain.setValueAtTime(.06,t); g.gain.exponentialRampToValueAtTime(.001,t+.15);
-  o.start(t); o.stop(t+.15);
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination);
+  const t=audioCtx.currentTime; o.type='sawtooth'; o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(80,t+.15);
+  g.gain.setValueAtTime(.06,t); g.gain.exponentialRampToValueAtTime(.001,t+.15); o.start(t); o.stop(t+.15);
 }
 function playLevelUpSound() {
   ensureAudio();
@@ -623,8 +615,7 @@ function playQuizWrongSound() {
   ensureAudio();
   const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.connect(g);g.connect(audioCtx.destination);
   const t=audioCtx.currentTime; o.type='square'; o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(100,t+.3);
-  g.gain.setValueAtTime(.08,t); g.gain.exponentialRampToValueAtTime(.001,t+.3);
-  o.start(t); o.stop(t+.3);
+  g.gain.setValueAtTime(.08,t); g.gain.exponentialRampToValueAtTime(.001,t+.3); o.start(t); o.stop(t+.3);
 }
 
 // =============================================
@@ -648,7 +639,6 @@ class RingP {
   update(){ this.radius+=this.speed; this.life=1-(this.radius/this.maxR); }
   draw(c){ if(this.life<=0)return; c.save(); c.globalAlpha=Math.max(0,this.life*.6); c.strokeStyle=this.color; c.lineWidth=2; c.shadowColor=this.color; c.shadowBlur=10; c.beginPath(); c.arc(this.x,this.y,Math.max(1,this.radius),0,Math.PI*2); c.stroke(); c.restore(); }
 }
-
 function spawnHitParticles(x,y,color,count){ for(let i=0;i<count;i++) particles.push(new Particle(x,y,color)); ringParticles.push(new RingP(x,y,color)); }
 
 function animateParticles(){
@@ -659,7 +649,6 @@ function animateParticles(){
 }
 animateParticles();
 
-// Ambient particles
 function spawnAmbient(){
   if(particles.length>150) return;
   const p=new Particle(Math.random()*canvas.width, canvas.height+10, 'rgba(0,255,200,0.25)');
@@ -682,10 +671,10 @@ document.addEventListener('mouseup',()=>crosshairRing.classList.remove('click'))
 // =============================================
 const GAME_DURATION = 60;
 const LEVEL_UP_SCORE = 500;
-const QUIZ_INTERVAL = 5; // detik
-const QUIZ_ANSWER_TIME = 8; // detik untuk menjawab
+const QUIZ_INTERVAL = 5;
+const QUIZ_ANSWER_TIME = 8;
 const QUIZ_CORRECT_BONUS = 200;
-const QUIZ_WRONG_PENALTY = 5; // detik dikurangi
+const QUIZ_WRONG_PENALTY = 5;
 
 let state = {
   score:0, level:1, timeLeft:GAME_DURATION,
@@ -709,8 +698,6 @@ const levelUpOverlay=document.getElementById('levelUpOverlay');
 const levelUpText=document.getElementById('levelUpText');
 
 const quizOverlay=document.getElementById('quizOverlay');
-const quizCard=document.getElementById('quizCard');
-const quizQuestion=document.getElementById('quizQuestion');
 const quizOptions=document.getElementById('quizOptions');
 const quizTimerEl=document.getElementById('quizTimer');
 const quizTimerVal=document.getElementById('quizTimerVal');
@@ -721,6 +708,7 @@ const quizResultSub=document.getElementById('quizResultSub');
 const hudQuiz=document.getElementById('hudQuiz');
 const hudQuizNext=document.getElementById('hudQuizNext');
 const quizCountdownEl=document.getElementById('quizCountdown');
+const quizQuestion=document.getElementById('quizQuestion');
 
 document.getElementById('bestScoreDisplay').textContent = state.bestScore;
 
@@ -766,7 +754,7 @@ function spawnTarget(){
   state.targets.push(el);
 }
 
-function hitTarget(el,event){
+function hitTarget(el){
   if(!state.isPlaying || state.isQuizActive) return;
   const type=el.getAttribute('data-type');
   const points=parseInt(el.getAttribute('data-points'));
@@ -834,8 +822,6 @@ function updateHUD(){
 // QUIZ SYSTEM
 // =============================================
 let quizIndex = 0;
-let quizAnswerTimer = null;
-let quizAnswerTimeLeft = 0;
 let quizAnswerInterval = null;
 
 function startQuizCountdown(){
@@ -847,33 +833,23 @@ function startQuizCountdown(){
     if(!state.isPlaying || state.isQuizActive) return;
     state.quizCountdown -= 0.1;
     quizCountdownEl.textContent = Math.ceil(state.quizCountdown);
-
-    if(state.quizCountdown <= 0){
-      // Munculkan quiz
-      showQuiz();
-    }
+    if(state.quizCountdown <= 0) showQuiz();
   }, 100);
 }
 
 function showQuiz(){
   state.isQuizActive = true;
-
-  // Pause target spawn (tidak perlu clearInterval, spawnTarget cek isQuizActive)
-  // Pause target lifetime — clear semua timeout target
-  // Simpan sisa waktu target
+  // Pause target lifetime
   state.targets.forEach(t => {
     const tid = parseInt(t.getAttribute('data-timeout'));
     if(tid) clearTimeout(tid);
   });
 
-  // Ambil soal
   if(quizIndex >= shuffledQuiz.length) { quizIndex = 0; shuffleQuiz(); }
   const soal = shuffledQuiz[quizIndex++];
   state.quizTotal++;
 
   const letters = ['A','B','C','D'];
-
-  // Render soal
   quizQuestion.textContent = soal.q;
   quizOptions.innerHTML = '';
   soal.o.forEach((opt, i) => {
@@ -881,14 +857,10 @@ function showQuiz(){
     btn.className = 'quiz-option';
     btn.setAttribute('data-idx', i);
     btn.innerHTML = `<div class="opt-letter">${letters[i]}</div><div>${opt}</div>`;
-    btn.addEventListener('mousedown', (e) => {
-      e.stopPropagation();
-      answerQuiz(i, soal.a);
-    });
+    btn.addEventListener('mousedown', (e) => { e.stopPropagation(); answerQuiz(i, soal.a); });
     quizOptions.appendChild(btn);
   });
 
-  // Reset tampilan
   quizResult.style.display = 'none';
   quizOptions.style.display = 'flex';
   quizProgressFill.style.width = '100%';
@@ -896,36 +868,23 @@ function showQuiz(){
   quizTimerEl.classList.remove('low');
   quizTimerVal.textContent = QUIZ_ANSWER_TIME;
 
-  // Tampilkan overlay
   quizOverlay.style.display = 'flex';
 
-  // Timer jawab
-  quizAnswerTimeLeft = QUIZ_ANSWER_TIME;
+  let timeLeft = QUIZ_ANSWER_TIME;
   quizAnswerInterval = setInterval(() => {
-    quizAnswerTimeLeft -= 0.1;
-    const pct = (quizAnswerTimeLeft / QUIZ_ANSWER_TIME) * 100;
-    quizProgressFill.style.width = Math.max(0, pct) + '%';
-    quizTimerVal.textContent = Math.ceil(quizAnswerTimeLeft);
-
-    if(quizAnswerTimeLeft <= 3) {
-      quizTimerEl.classList.add('low');
-      quizProgressFill.classList.add('low');
-    }
-
-    if(quizAnswerTimeLeft <= 0) {
-      // Waktu habis = salah
-      answerQuiz(-1, soal.a);
-    }
+    timeLeft -= 0.1;
+    quizProgressFill.style.width = Math.max(0, (timeLeft / QUIZ_ANSWER_TIME) * 100) + '%';
+    quizTimerVal.textContent = Math.ceil(timeLeft);
+    if(timeLeft <= 3){ quizTimerEl.classList.add('low'); quizProgressFill.classList.add('low'); }
+    if(timeLeft <= 0) answerQuiz(-1, soal.a);
   }, 100);
 }
 
 function answerQuiz(selected, correct){
   clearInterval(quizAnswerInterval);
-
   const options = quizOptions.querySelectorAll('.quiz-option');
   const isCorrect = selected === correct;
 
-  // Tandai jawaban
   options.forEach((opt, i) => {
     if(i === correct) opt.classList.add('correct');
     else if(i === selected && !isCorrect) opt.classList.add('wrong');
@@ -936,57 +895,34 @@ function answerQuiz(selected, correct){
     state.score += QUIZ_CORRECT_BONUS;
     state.quizCorrect++;
     playQuizCorrectSound();
-
     quizResult.className = 'quiz-result correct-result';
     quizResultText.innerHTML = '<i class="fa-solid fa-check-circle" style="margin-right:8px;"></i> BENAR';
     quizResultSub.textContent = '+' + QUIZ_CORRECT_BONUS + ' skor';
-
-    const flash = document.createElement('div');
-    flash.className = 'quiz-correct-flash';
-    document.body.appendChild(flash);
-    setTimeout(()=>flash.remove(), 400);
+    const flash = document.createElement('div'); flash.className = 'quiz-correct-flash'; document.body.appendChild(flash); setTimeout(()=>flash.remove(), 400);
   } else {
     state.quizWrong++;
     state.timeLeft = Math.max(0, state.timeLeft - QUIZ_WRONG_PENALTY);
     playQuizWrongSound();
-
     quizResult.className = 'quiz-result wrong-result';
     quizResultText.innerHTML = '<i class="fa-solid fa-xmark-circle" style="margin-right:8px;"></i> SALAH';
     quizResultSub.textContent = selected === -1 ? 'Waktu habis! -' + QUIZ_WRONG_PENALTY + ' detik' : '-' + QUIZ_WRONG_PENALTY + ' detik';
-
-    const flash = document.createElement('div');
-    flash.className = 'quiz-wrong-flash';
-    document.body.appendChild(flash);
-    setTimeout(()=>flash.remove(), 400);
+    const flash = document.createElement('div'); flash.className = 'quiz-wrong-flash'; document.body.appendChild(flash); setTimeout(()=>flash.remove(), 400);
   }
 
   quizOptions.style.display = 'none';
   quizResult.style.display = 'flex';
-
   updateHUD();
 
-  // Tutup setelah 1.5 detik
   setTimeout(() => {
     quizOverlay.style.display = 'none';
     state.isQuizActive = false;
-
-    // Resume target lifetime — berikan waktu tambahan agar pemain bisa adaptasi
+    // Resume target dengan waktu tambahan
     state.targets.forEach(t => {
-      const shrinkEl = t.querySelector('.target-shrink');
-      if(shrinkEl){
-        // Pause animasi shrink, lalu resume
-        shrinkEl.style.animationPlayState = 'running';
-      }
-      // Berikan timeout baru (sisa waktu 1.5 detik)
       const tid = setTimeout(()=>removeTarget(t,false), 1500);
       t.setAttribute('data-timeout', tid);
     });
-
-    // Reset countdown kuis
     state.quizCountdown = QUIZ_INTERVAL;
     quizCountdownEl.textContent = QUIZ_INTERVAL;
-
-    // Cek apakah waktu sudah habis
     if(state.timeLeft <= 0) endGame();
   }, 1500);
 }
@@ -1006,7 +942,6 @@ function startGame(){
   state.quizCountdown=QUIZ_INTERVAL;
 
   gameArea.innerHTML='';
-
   startScreen.classList.add('screen-hidden');
   gameOverScreen.classList.add('screen-hidden');
   quizOverlay.style.display='none';
@@ -1026,7 +961,7 @@ function startGame(){
   }, getSpawnInterval());
 
   state.tickTimer = setInterval(()=>{
-    if(state.isQuizActive) return; // Jangan kurangi waktu saat quiz
+    if(state.isQuizActive) return;
     state.timeLeft = Math.max(0, state.timeLeft - 0.1);
     document.getElementById('hudTime').textContent = Math.ceil(state.timeLeft);
     const pct=(state.timeLeft/GAME_DURATION)*100;
@@ -1035,7 +970,6 @@ function startGame(){
     if(state.timeLeft<=0) endGame();
   }, 100);
 
-  // Mulai countdown kuis
   startQuizCountdown();
 }
 
@@ -1049,12 +983,9 @@ function endGame(){
   state.targets.forEach(t=>{ clearTimeout(parseInt(t.getAttribute('data-timeout'))); t.remove(); });
   state.targets=[];
 
-  gameArea.style.display='none';
-  hud.style.display='none';
-  timerBarContainer.style.display='none';
-  comboDisplay.style.display='none';
-  hudQuizNext.style.display='none';
-  quizOverlay.style.display='none';
+  gameArea.style.display='none'; hud.style.display='none';
+  timerBarContainer.style.display='none'; comboDisplay.style.display='none';
+  hudQuizNext.style.display='none'; quizOverlay.style.display='none';
 
   const isNewBest = state.score > state.bestScore;
   if(isNewBest){ state.bestScore=state.score; localStorage.setItem('neonStrikeBest', state.bestScore.toString()); }
@@ -1098,14 +1029,13 @@ document.addEventListener('keydown', e=>{
   }
   if(e.key==='Escape' && !gameOverScreen.classList.contains('screen-hidden')) goToMenu();
 
-  // Keyboard shortcut untuk jawab kuis (A/B/C/D atau 1/2/3/4)
+  // Keyboard shortcut jawab kuis
   if(state.isQuizActive && quizOverlay.style.display==='flex'){
     const keyMap = {'a':0,'b':1,'c':2,'d':3,'1':0,'2':1,'3':2,'4':3};
     const idx = keyMap[e.key.toLowerCase()];
     if(idx !== undefined){
       const options = quizOptions.querySelectorAll('.quiz-option');
       if(options[idx] && !options[idx].classList.contains('dimmed') && !options[idx].classList.contains('correct') && !options[idx].classList.contains('wrong')){
-        // Temukan jawaban benar dari soal saat ini
         const currentSoal = shuffledQuiz[quizIndex - 1];
         if(currentSoal) answerQuiz(idx, currentSoal.a);
       }
@@ -1113,7 +1043,6 @@ document.addEventListener('keydown', e=>{
   }
 });
 
-// Tampilkan crosshair di mana-mana
 document.body.style.cursor='none';
 crosshairRing.style.display='block';
 crosshairDot.style.display='block';
